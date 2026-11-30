@@ -4,12 +4,16 @@
 Outputs:
   .claude-plugin/marketplace.json   the Claude Code marketplace
   README.md (between catalog markers)
-  a skills page, when given --site PATH
+  a plain standalone skills page, when given --site PATH
 
 Usage:
   python scripts/build_catalog.py            regenerate
   python scripts/build_catalog.py --check    fail if anything is stale or invalid
-  python scripts/build_catalog.py --site ../portfolio/skills/index.html
+  python scripts/build_catalog.py --site build/skills.html
+
+--site writes a complete, unstyled HTML page and replaces whatever is at PATH.
+Do not point it at the portfolio's skills/index.html: that page is styled by
+hand and only mirrors this catalog.
 
 Python 3.10+, standard library only.
 """
@@ -309,7 +313,7 @@ def outputs(catalog: dict) -> dict[Path, str]:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check", action="store_true", help="fail if outputs are stale")
-    ap.add_argument("--site", type=Path, help="also write the skills page here")
+    ap.add_argument("--site", type=Path, help="also write a plain standalone skills page here (overwrites PATH)")
     args = ap.parse_args(argv)
 
     try:

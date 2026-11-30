@@ -42,15 +42,26 @@ Add `-g` to install for your user instead of the current project.
 
 ## Catalog
 
-### State machine auditing
+### Standalone skills
+
+These live in their own repositories with their own installers and evals. They are not in
+the `/plugin` marketplace yet; install them with the `skills` CLI.
 
 [`state-machine-audit`](https://github.com/adityaarakeri/state-machine-audit) audits
 state modeling, async races, side-effect boundaries, and persistence hydration.
 It writes an evidence-backed `REPORT.md` without editing application code.
-The skill, installer, and evaluation suite live in their own repository.
 
 ```bash
-npx skills add adityaarakeri/state-machine-audit --global
+npx skills add adityaarakeri/state-machine-audit --skill state-machine-audit -g
+```
+
+[`field-guide-builder`](https://github.com/adityaarakeri/field-guide-builder) researches
+which open-weight models fit a given machine and builds a self-contained HTML guide plus a
+Markdown copy, then refreshes it on demand or on a schedule. Pairs with `handcraft-html`
+and `humanize-content`.
+
+```bash
+npx skills add adityaarakeri/field-guide-builder
 ```
 
 <!-- catalog:start -->
