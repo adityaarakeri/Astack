@@ -1,7 +1,9 @@
 # Astack - Adi's Skill Stack
 
-One place to find and install every agent skill I maintain. Some live in this repo; the bigger
-ones keep their own repos, history, and CI, and this catalog points at them.
+One place to find and install every agent skill I maintain, for Claude Code, Codex, Cursor,
+OpenCode, and Copilot. Some live in this repo; the bigger ones keep their own repos, history,
+and CI, and this catalog points at them. The **Works with** column in the catalog says which
+agents each plugin supports.
 
 Browse them with examples at [adityaarakeri.me/skills](https://adityaarakeri.me/skills/).
 
@@ -30,15 +32,25 @@ Once the marketplace is added, `/plugin` with no arguments lets you browse every
 
 ### Codex, Cursor, OpenCode, Copilot, and other agents
 
-Use the [`skills` CLI](https://github.com/vercel-labs/skills) (Node 22.20+). It detects which
-agents you have and asks where to install:
+These use the [`skills` CLI](https://github.com/vercel-labs/skills) (Node 22.20+), which detects
+which agents you have and asks where to install.
+
+Install every plugin at once with [`install.sh`](install.sh). It runs one `npx skills add` per
+plugin and passes your arguments to each, so read it first, then:
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/adityaarakeri/Astack/main/install.sh
+sh install.sh -g -y        # for your user, no prompts; drop -g for the current project
+```
+
+Add `-a codex` (or another agent) to install for just that agent.
+
+To install just one, use the line in the catalog's **Install** column, e.g.
 
 ```bash
 npx skills add adityaarakeri/senior-agent-skills
 npx skills add adityaarakeri/Astack --skill judgment-coach
 ```
-
-Add `-g` to install for your user instead of the current project.
 
 ## Catalog
 
@@ -67,25 +79,25 @@ npx skills add adityaarakeri/field-guide-builder
 <!-- catalog:start -->
 ### Engineering discipline
 
-| Plugin | What it does | Skills | Source | Claude Code install |
+| Plugin | What it does | Skills | Works with | Install |
 |---|---|---|---|---|
-| `senior-agent-skills` | Makes a coding agent plan, test, and verify before shipping. | 10 | [adityaarakeri/senior-agent-skills](https://github.com/adityaarakeri/senior-agent-skills) | `/plugin install senior-agent-skills --marketplace adityaarakeri/Astack` |
-| `yolo` | Hands an agent one goal and stays out of the way. | 1 | [adityaarakeri/yolo](https://github.com/adityaarakeri/yolo) | `/plugin install yolo --marketplace adityaarakeri/Astack` |
-| `context-relay-tdd` | Audits a repo, then fixes it one test-first item at a time, across context resets. | 1 | [this repo](https://github.com/adityaarakeri/Astack/tree/main/skills/context-relay-tdd) | `/plugin install context-relay-tdd --marketplace adityaarakeri/Astack` |
+| [`senior-agent-skills`](https://github.com/adityaarakeri/senior-agent-skills) | Makes a coding agent plan, test, and verify before shipping. | 10 | Claude Code, Codex, Cursor, OpenCode, Copilot | Claude Code: `/plugin install senior-agent-skills --marketplace adityaarakeri/Astack`<br>Other agents: `npx skills add adityaarakeri/senior-agent-skills` |
+| [`yolo`](https://github.com/adityaarakeri/yolo) | Hands an agent one goal and stays out of the way. | 1 | Claude Code | Claude Code: `/plugin install yolo --marketplace adityaarakeri/Astack` |
+| [`context-relay-tdd`](https://github.com/adityaarakeri/Astack/tree/main/skills/context-relay-tdd) | Audits a repo, then fixes it one test-first item at a time, across context resets. | 1 | Claude Code, Codex, Cursor, OpenCode, Copilot | Claude Code: `/plugin install context-relay-tdd --marketplace adityaarakeri/Astack`<br>Other agents: `npx skills add adityaarakeri/Astack --skill context-relay-tdd` |
 
 ### Writing and design
 
-| Plugin | What it does | Skills | Source | Claude Code install |
+| Plugin | What it does | Skills | Works with | Install |
 |---|---|---|---|---|
-| `humanize-content` | Strips AI tells from text without adding new ones. | 1 | [adityaarakeri/humanize-content](https://github.com/adityaarakeri/humanize-content) | `/plugin install humanize-content --marketplace adityaarakeri/Astack` |
-| `handcraft-html` | Builds HTML pages that do not read as generated. | 1 | [adityaarakeri/handcraft-html](https://github.com/adityaarakeri/handcraft-html) | `/plugin install handcraft-html --marketplace adityaarakeri/Astack` |
-| `frontend-engineering` | Senior frontend judgment for framework apps. | 1 | [this repo](https://github.com/adityaarakeri/Astack/tree/main/skills/claude-code-frontend-design) | `/plugin install frontend-engineering --marketplace adityaarakeri/Astack` |
+| [`humanize-content`](https://github.com/adityaarakeri/humanize-content) | Strips AI tells from text without adding new ones. | 1 | Claude Code, Codex, Cursor, OpenCode, Copilot | Claude Code: `/plugin install humanize-content --marketplace adityaarakeri/Astack`<br>Other agents: `npx skills add adityaarakeri/humanize-content` |
+| [`handcraft-html`](https://github.com/adityaarakeri/handcraft-html) | Builds HTML pages that do not read as generated. | 1 | Claude Code, Codex, Cursor, OpenCode, Copilot | Claude Code: `/plugin install handcraft-html --marketplace adityaarakeri/Astack`<br>Other agents: `npx skills add adityaarakeri/handcraft-html` |
+| [`frontend-engineering`](https://github.com/adityaarakeri/Astack/tree/main/skills/claude-code-frontend-design) | Senior frontend judgment for framework apps. | 1 | Claude Code, Codex, Cursor, OpenCode, Copilot | Claude Code: `/plugin install frontend-engineering --marketplace adityaarakeri/Astack`<br>Other agents: `npx skills add adityaarakeri/Astack --skill claude-code-frontend-design` |
 
 ### Judgment
 
-| Plugin | What it does | Skills | Source | Claude Code install |
+| Plugin | What it does | Skills | Works with | Install |
 |---|---|---|---|---|
-| `judgment-coach` | Coaches a decision instead of making it for you. | 1 | [this repo](https://github.com/adityaarakeri/Astack/tree/main/skills/judgment-coach) | `/plugin install judgment-coach --marketplace adityaarakeri/Astack` |
+| [`judgment-coach`](https://github.com/adityaarakeri/Astack/tree/main/skills/judgment-coach) | Coaches a decision instead of making it for you. | 1 | Claude Code, Codex, Cursor, OpenCode, Copilot | Claude Code: `/plugin install judgment-coach --marketplace adityaarakeri/Astack`<br>Other agents: `npx skills add adityaarakeri/Astack --skill judgment-coach` |
 
 <!-- catalog:end -->
 

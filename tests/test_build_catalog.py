@@ -128,3 +128,61 @@ class Site(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OtherAgents(unittest.TestCase):
+    def setUp(self):
+        self.catalog = load_catalog()
+        self.by_name = {p["name"]: p for p in self.catalog["plugins"]}
+
+    def plugin(self, **overrides):
+        p = copy.deepcopy(self.catalog["plugins"][0])
+        p.update(overrides)
+        return p
+
+    def test_local_plugin_installs_its_skill_from_this_repo(self):
+        p = self.plugin(repo=None, skills=["skills/judgment-coach"])
+        self.assertEqual(
+            bc.npx_cmd(self.catalog, p),
+            f"npx skills add {self.catalog['marketplace']['repo']} --skill judgment-coach",
+        )
+
+    def test_local_plugin_uses_folder_name_not_plugin_name(self):
+        # frontend-engineering ships the claude-code-frontend-design skill.
+        p = self.plugin(name="frontend-engineering", repo=None,
+                        skills=["skills/claude-code-frontend-design"])
+        self.assertTrue(bc.npx_cmd(self.catalog, p).endswith("--skill claude-code-frontend-design"))
+
+    def test_remote_plugin_installs_from_its_own_repo(self):
+        p = self.plugin(repo="someone/thing", skills=["a", "b"])
+        self.assertEqual(bc.npx_cmd(self.catalog, p), "npx skills add someone/thing")
+
+    def test_install_script_covers_every_non_claude_only_plugin(self):
+        script = bc.install_script(self.catalog)
+        self.assertTrue(script.startswith("#!/bin/sh\n"))
+        self.assertIn("set -eu", script)
+        for p in self.catalog["plugins"]:
+            line = f'{bc.npx_cmd(self.catalog, p)} "$@"'
+            if bc.supports_other_agents(p):
+                self.assertIn(line, script)
+            else:
+                self.assertNotIn(line, script)
+
+    def test_install_script_names_skipped_claude_only_plugins(self):
+        catalog = copy.deepcopy(self.catalog)
+        catalog["plugins"][0]["agents"] = ["claude-code"]
+        script = bc.install_script(catalog)
+        self.assertIn(f"Claude Code only, not installed here: {catalog['plugins'][0]['name']}", script)
+
+    def test_readme_rows_show_agents_and_only_relevant_installs(self):
+        catalog = copy.deepcopy(self.catalog)
+        catalog["plugins"][0]["agents"] = ["claude-code"]
+        catalog["plugins"][1]["agents"] = ["codex", "cursor"]
+        section = bc.build_readme_section(catalog)
+        rows = {r.split("`")[1]: r for r in section.splitlines() if r.startswith("| [`")}
+        only_claude, no_claude = rows[catalog["plugins"][0]["name"]], rows[catalog["plugins"][1]["name"]]
+        self.assertIn("| Claude Code |", only_claude)
+        self.assertNotIn("npx skills", only_claude)
+        self.assertIn("| Codex, Cursor |", no_claude)
+        self.assertNotIn("/plugin install", no_claude)
+        self.assertIn("npx skills add", no_claude)
