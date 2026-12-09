@@ -1,6 +1,6 @@
 # astack
 
-Meta-plugin with no skills of its own. Installing it installs every plugin in the Astack catalog as a dependency.
+Meta-plugin with no skills of its own. Installing it installs every Astack plugin not marked "bundled": false as a dependency.
 
 ```text
 /plugin install astack --marketplace adityaarakeri/Astack
@@ -13,6 +13,7 @@ Installs:
 - `context-relay-tdd`: Audits a repo, then fixes it one test-first item at a time, across context resets.
 - `humanize-content`: Strips AI tells from text without adding new ones.
 - `handcraft-html`: Builds HTML pages that do not read as generated.
+- `handcraft-readme`: Writes GitHub READMEs from what the repo actually contains.
 - `frontend-engineering`: Senior frontend judgment for framework apps.
 - `judgment-coach`: Coaches a decision instead of making it for you.
 

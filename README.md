@@ -91,6 +91,7 @@ npx skills add adityaarakeri/field-guide-builder
 |---|---|---|---|---|
 | [`humanize-content`](https://github.com/adityaarakeri/humanize-content) | Strips AI tells from text without adding new ones. | 1 | Claude Code, Codex, Cursor, OpenCode, Copilot | Claude Code: `/plugin install humanize-content --marketplace adityaarakeri/Astack`<br>Other agents: `npx skills add adityaarakeri/humanize-content` |
 | [`handcraft-html`](https://github.com/adityaarakeri/handcraft-html) | Builds HTML pages that do not read as generated. | 1 | Claude Code, Codex, Cursor, OpenCode, Copilot | Claude Code: `/plugin install handcraft-html --marketplace adityaarakeri/Astack`<br>Other agents: `npx skills add adityaarakeri/handcraft-html` |
+| [`handcraft-readme`](https://github.com/adityaarakeri/handcraft-readme) | Writes GitHub READMEs from what the repo actually contains. | 1 | Claude Code, Codex, Cursor, OpenCode, Copilot | Claude Code: `/plugin install handcraft-readme --marketplace adityaarakeri/Astack`<br>Other agents: `npx skills add adityaarakeri/handcraft-readme` |
 | [`frontend-engineering`](https://github.com/adityaarakeri/Astack/tree/main/skills/claude-code-frontend-design) | Senior frontend judgment for framework apps. | 1 | Claude Code, Codex, Cursor, OpenCode, Copilot | Claude Code: `/plugin install frontend-engineering --marketplace adityaarakeri/Astack`<br>Other agents: `npx skills add adityaarakeri/Astack --skill claude-code-frontend-design` |
 
 ### Judgment
@@ -107,7 +108,9 @@ npx skills add adityaarakeri/field-guide-builder
 
 - `.claude-plugin/marketplace.json`, the Claude Code marketplace
 - the catalog table in this README
-- `plugins/astack/`, the install-everything bundle (its dependency list is every plugin in the catalog)
+- `plugins/astack/`, the install-everything bundle (its dependency list is every plugin not marked
+  `"bundled": false`)
+- `install.sh`, the same bundle for agents other than Claude Code
 - the skills page on the website, when given `--site`
 
 ```bash
@@ -129,7 +132,8 @@ Only Python 3.10+ is needed. No third-party packages.
    what makes the website entry worth reading.
    Local plugins hold exactly one skill each.
 3. Run the build with `--site` pointed at your website checkout, then commit both repos. The new
-   plugin joins the `astack` bundle automatically.
+   plugin joins the `astack` bundle automatically. For a niche skill that should be installable
+   on its own but not pulled in by `astack`, set `"bundled": false` on its entry.
 
 Entries hosted elsewhere are validated by their own repos' CI. This repo checks only that the
 catalog is well-formed and that local skills match their declared names.

@@ -78,6 +78,19 @@
       "category": "writing-design"
     },
     {
+      "name": "handcraft-readme",
+      "description": "Writes GitHub READMEs from what the repo actually contains.",
+      "source": {
+        "source": "github",
+        "repo": "adityaarakeri/handcraft-readme"
+      },
+      "skills": [
+        "./"
+      ],
+      "strict": false,
+      "category": "writing-design"
+    },
+    {
       "name": "frontend-engineering",
       "description": "Senior frontend judgment for framework apps.",
       "source": "./skills/claude-code-frontend-design",
@@ -99,7 +112,7 @@
     },
     {
       "name": "astack",
-      "description": "Installs every plugin in this catalog in one step.",
+      "description": "Installs every bundled plugin in this catalog in one step.",
       "source": "./plugins/astack",
       "strict": false,
       "category": "bundle",
@@ -109,6 +122,7 @@
         "context-relay-tdd",
         "humanize-content",
         "handcraft-html",
+        "handcraft-readme",
         "frontend-engineering",
         "judgment-coach"
       ]

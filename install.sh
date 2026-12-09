@@ -1,5 +1,5 @@
 #!/bin/sh
-# Install every Astack plugin that supports an agent other than Claude Code,
+# Install every bundled Astack plugin that supports an agent other than Claude Code,
 # using the skills CLI (https://github.com/vercel-labs/skills, Node 22.20+).
 # Claude Code: /plugin install astack --marketplace adityaarakeri/Astack
 #
@@ -21,6 +21,9 @@ npx skills add adityaarakeri/humanize-content "$@"
 
 # handcraft-html: Builds HTML pages that do not read as generated.
 npx skills add adityaarakeri/handcraft-html "$@"
+
+# handcraft-readme: Writes GitHub READMEs from what the repo actually contains.
+npx skills add adityaarakeri/handcraft-readme "$@"
 
 # frontend-engineering: Senior frontend judgment for framework apps.
 npx skills add adityaarakeri/Astack --skill claude-code-frontend-design "$@"

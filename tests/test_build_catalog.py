@@ -29,9 +29,9 @@ class Marketplace(unittest.TestCase):
         self.market = bc.build_marketplace(self.catalog)
         self.by_name = {p["name"]: p for p in self.market["plugins"]}
 
-    def test_bundle_depends_on_every_plugin(self):
+    def test_bundle_depends_on_every_bundled_plugin(self):
         bundle = self.by_name[self.catalog["bundle"]["name"]]
-        expected = [p["name"] for p in self.catalog["plugins"]]
+        expected = [p["name"] for p in self.catalog["plugins"] if bc.is_bundled(p)]
         self.assertEqual(bundle["dependencies"], expected)
 
     def test_every_catalog_plugin_is_listed(self):
@@ -126,9 +126,6 @@ class Site(unittest.TestCase):
             self.assertIn(p["name"], page)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class OtherAgents(unittest.TestCase):
     def setUp(self):
@@ -186,3 +183,48 @@ class OtherAgents(unittest.TestCase):
         self.assertIn("| Codex, Cursor |", no_claude)
         self.assertNotIn("/plugin install", no_claude)
         self.assertIn("npx skills add", no_claude)
+
+
+class Bundling(unittest.TestCase):
+    """Plugins with "bundled": false are listed and installable, but the
+    astack bundle and install.sh leave them out."""
+
+    def setUp(self):
+        self.catalog = copy.deepcopy(load_catalog())
+        self.standalone = self.catalog["plugins"][0]
+        self.standalone["bundled"] = False
+
+    def test_bundled_defaults_to_true(self):
+        self.assertTrue(bc.is_bundled({"name": "x"}))
+        self.assertFalse(bc.is_bundled(self.standalone))
+
+    def test_non_boolean_bundled_rejected(self):
+        self.standalone["bundled"] = "no"
+        self.assertTrue(any("bundled must be true or false" in e
+                            for e in bc.validate(self.catalog)))
+
+    def test_bundle_dependencies_skip_standalone(self):
+        market = bc.build_marketplace(self.catalog)
+        by_name = {p["name"]: p for p in market["plugins"]}
+        deps = by_name[self.catalog["bundle"]["name"]]["dependencies"]
+        self.assertNotIn(self.standalone["name"], deps)
+        # Still installable on its own from the marketplace.
+        self.assertIn(self.standalone["name"], by_name)
+
+    def test_install_script_skips_standalone_and_names_it(self):
+        script = bc.install_script(self.catalog)
+        self.assertNotIn(f'{bc.npx_cmd(self.catalog, self.standalone)} "$@"', script)
+        self.assertIn(f"Standalone, install on its own: {self.standalone['name']}", script)
+
+    def test_bundle_readme_skips_standalone(self):
+        self.assertNotIn(f"`{self.standalone['name']}`", bc.bundle_readme(self.catalog))
+
+    def test_catalog_readme_still_lists_standalone_and_marks_it(self):
+        section = bc.build_readme_section(self.catalog)
+        row = next(r for r in section.splitlines()
+                   if r.startswith(f"| [`{self.standalone['name']}`]"))
+        self.assertIn("Not in the `astack` bundle", row)
+
+
+if __name__ == "__main__":
+    unittest.main()
