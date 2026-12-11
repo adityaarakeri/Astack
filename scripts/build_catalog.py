@@ -108,6 +108,8 @@ def validate(catalog: dict, root: Path = ROOT) -> list[str]:
                 errors.append(f"{where}: {key} is required")
         if isinstance(p.get("tagline"), str) and "\n" in p["tagline"]:
             errors.append(f"{where}: tagline must be one line")
+        if "bundled" in p and not isinstance(p["bundled"], bool):
+            errors.append(f"{where}: bundled must be true or false")
         if p.get("category") not in cat_ids:
             errors.append(f"{where}: unknown category {p.get('category')!r}")
         agents = p.get("agents") or []
@@ -150,6 +152,16 @@ def validate(catalog: dict, root: Path = ROOT) -> list[str]:
 # ---------------------------------------------------------------- generation
 
 
+def is_bundled(p: dict) -> bool:
+    """Whether the bundle and install.sh include this plugin. Default true;
+    "bundled": false keeps a niche plugin installable on its own only."""
+    return p.get("bundled", True)
+
+
+def bundled(catalog: dict) -> list[dict]:
+    return [p for p in catalog["plugins"] if is_bundled(p)]
+
+
 def rel(path: str) -> str:
     path = path.strip("/")
     return "./" if path in ("", ".") else f"./{path}"
@@ -180,7 +192,7 @@ def build_marketplace(catalog: dict) -> dict:
             "source": rel(f"plugins/{bundle['name']}"),
             "strict": False,
             "category": "bundle",
-            "dependencies": [p["name"] for p in catalog["plugins"]],
+            "dependencies": [p["name"] for p in bundled(catalog)],
         }
     )
     return {
@@ -248,8 +260,11 @@ def build_readme_section(catalog: dict) -> str:
                 installs.append(f"Claude Code: `{install_cmd(catalog, p['name'])}`")
             if supports_other_agents(p):
                 installs.append(f"Other agents: `{npx_cmd(catalog, p)}`")
+            what = p["tagline"]
+            if not is_bundled(p):
+                what += f" Not in the `{catalog['bundle']['name']}` bundle."
             lines.append(
-                f"| [`{p['name']}`]({source_url(catalog, p)}) | {p['tagline']} | "
+                f"| [`{p['name']}`]({source_url(catalog, p)}) | {what} | "
                 f"{count_skills(p)} | {agents_label(p)} | {'<br>'.join(installs)} |"
             )
         lines.append("")
@@ -266,7 +281,7 @@ def render_readme(catalog: dict, current: str) -> str:
 
 def bundle_readme(catalog: dict) -> str:
     b = catalog["bundle"]
-    names = "\n".join(f"- `{p['name']}`: {p['tagline']}" for p in catalog["plugins"])
+    names = "\n".join(f"- `{p['name']}`: {p['tagline']}" for p in bundled(catalog))
     return (
         f"# {b['name']}\n\n{b['description']}\n\n"
         f"```text\n{install_cmd(catalog, b['name'])}\n```\n\n"
@@ -280,7 +295,7 @@ def install_script(catalog: dict) -> str:
     bundle = catalog["bundle"]["name"]
     out = [
         "#!/bin/sh",
-        "# Install every Astack plugin that supports an agent other than Claude Code,",
+        "# Install every bundled Astack plugin that supports an agent other than Claude Code,",
         "# using the skills CLI (https://github.com/vercel-labs/skills, Node 22.20+).",
         f"# Claude Code: /plugin install {bundle} --marketplace {mk_repo}",
         "#",
@@ -293,13 +308,16 @@ def install_script(catalog: dict) -> str:
         "",
     ]
     skipped = []
-    for p in catalog["plugins"]:
+    standalone = [p["name"] for p in catalog["plugins"] if not is_bundled(p)]
+    for p in bundled(catalog):
         if not supports_other_agents(p):
             skipped.append(p["name"])
             continue
         out += [f"# {p['name']}: {p['tagline']}", f'{npx_cmd(catalog, p)} "$@"', ""]
     if skipped:
         out.append(f"# Claude Code only, not installed here: {', '.join(skipped)}")
+    if standalone:
+        out.append(f"# Standalone, install on its own: {', '.join(standalone)}")
     return "\n".join(out).rstrip("\n") + "\n"
 
 

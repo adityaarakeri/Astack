@@ -10,8 +10,8 @@
   },
   "bundle": {
     "name": "astack",
-    "tagline": "Installs every plugin in this catalog in one step.",
-    "description": "Meta-plugin with no skills of its own. Installing it installs every plugin in the Astack catalog as a dependency."
+    "tagline": "Installs every bundled plugin in this catalog in one step.",
+    "description": "Meta-plugin with no skills of its own. Installing it installs every Astack plugin not marked \"bundled\": false as a dependency."
   },
   "categories": [
     {"id": "engineering", "title": "Engineering discipline"},
@@ -74,6 +74,15 @@
       "agents": ["claude-code", "codex", "cursor", "opencode", "copilot"],
       "repo": "adityaarakeri/handcraft-html",
       "skills": ["handcraft-html"]
+    },
+    {
+      "name": "handcraft-readme",
+      "tagline": "Writes GitHub READMEs from what the repo actually contains.",
+      "description": "Reads the repo before writing, picks one of five README archetypes, puts real proof above the fold, generates light and dark SVG banners and benchmark charts, handles translations, and audits the result. Never invents a command, link, or number.",
+      "category": "writing-design",
+      "agents": ["claude-code", "codex", "cursor", "opencode", "copilot"],
+      "repo": "adityaarakeri/handcraft-readme",
+      "skills": ["."]
     },
     {
       "name": "frontend-engineering",
